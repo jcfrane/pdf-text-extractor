@@ -147,8 +147,8 @@ Only required if `TextractStrategy` is in your strategies list. Requires `compos
 | Key | Env Variable | Default | Description |
 |---|---|---|---|
 | `region` | `PDF_EXTRACTOR_AWS_REGION` | `us-east-1` | AWS region for Textract and S3 |
-| `key` | `PDF_EXTRACTOR_AWS_KEY` | — | AWS access key ID |
-| `secret` | `PDF_EXTRACTOR_AWS_SECRET` | — | AWS secret access key |
+| `key` | `PDF_EXTRACTOR_AWS_KEY` | — | AWS access key ID (optional, see below) |
+| `secret` | `PDF_EXTRACTOR_AWS_SECRET` | — | AWS secret access key (optional, see below) |
 | `version` | `PDF_EXTRACTOR_AWS_VERSION` | `latest` | AWS SDK version |
 | `s3_bucket` | `PDF_EXTRACTOR_AWS_S3_BUCKET` | — | S3 bucket for multi-page PDF processing |
 | `s3_prefix` | `PDF_EXTRACTOR_AWS_S3_PREFIX` | `pdf-text-extractor` | Key prefix for uploaded PDFs in S3 |
@@ -171,6 +171,8 @@ PDF_EXTRACTOR_AWS_SECRET=your_secret
 # Required for multi-page PDFs
 PDF_EXTRACTOR_AWS_S3_BUCKET=your_bucket
 ```
+
+**Credentials:** `key` and `secret` are optional. When both are set, they are used as static credentials. When either is empty or missing, the AWS SDK [default credential provider chain](https://docs.aws.amazon.com/sdk-for-php/v3/developer-guide/guide_credentials_default_chain.html) is used instead (environment variables, shared credentials file, ECS task role or EC2 instance profile). On AWS infrastructure, prefer an IAM role and leave the key and secret unset.
 
 **Required IAM permissions:**
 

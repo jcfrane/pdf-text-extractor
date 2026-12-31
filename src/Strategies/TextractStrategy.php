@@ -43,8 +43,8 @@ class TextractStrategy implements ExtractionStrategy
 
     public function __construct(
         string $region,
-        string $key,
-        string $secret,
+        ?string $key = null,
+        ?string $secret = null,
         string $version = 'latest',
         ?string $s3Bucket = null,
         string $s3Prefix = 'pdf-text-extractor',
@@ -58,29 +58,45 @@ class TextractStrategy implements ExtractionStrategy
             );
         }
 
-        $this->client = new TextractClient([
-            'region' => $region,
-            'version' => $version,
-            'credentials' => [
-                'key' => $key,
-                'secret' => $secret,
-            ],
-        ]);
+        $clientConfig = static::buildClientConfig($region, $version, $key, $secret);
 
-        $this->s3Client = new S3Client([
-            'region' => $region,
-            'version' => $version,
-            'credentials' => [
-                'key' => $key,
-                'secret' => $secret,
-            ],
-        ]);
+        $this->client = new TextractClient($clientConfig);
+        $this->s3Client = new S3Client($clientConfig);
 
         $this->s3Bucket = $s3Bucket ? trim($s3Bucket) : null;
         $this->s3Prefix = trim($s3Prefix, '/');
         $this->asyncPollIntervalMs = max(100, $asyncPollIntervalMs);
         $this->asyncMaxAttempts = max(1, $asyncMaxAttempts);
         $this->deleteUploadedDocument = $deleteUploadedDocument;
+    }
+
+    /**
+     * Build the shared AWS client config.
+     *
+     * Static credentials are only set when both key and secret are non-empty.
+     * Otherwise the AWS SDK default credential provider chain is used
+     * (environment variables, shared credentials/config files, ECS/EC2 instance roles).
+     *
+     * @return array<string, mixed>
+     */
+    public static function buildClientConfig(string $region, string $version = 'latest', ?string $key = null, ?string $secret = null): array
+    {
+        $config = [
+            'region' => $region,
+            'version' => $version,
+        ];
+
+        $key = $key !== null ? trim($key) : '';
+        $secret = $secret !== null ? trim($secret) : '';
+
+        if ($key !== '' && $secret !== '') {
+            $config['credentials'] = [
+                'key' => $key,
+                'secret' => $secret,
+            ];
+        }
+
+        return $config;
     }
 
     /**

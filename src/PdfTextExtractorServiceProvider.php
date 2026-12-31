@@ -46,8 +46,8 @@ class PdfTextExtractorServiceProvider extends ServiceProvider
         if ($strategyClass === TextractStrategy::class) {
             return new TextractStrategy(
                 region: $config['textract']['region'] ?? 'us-east-1',
-                key: $config['textract']['key'] ?? '',
-                secret: $config['textract']['secret'] ?? '',
+                key: $config['textract']['key'] ?? null,
+                secret: $config['textract']['secret'] ?? null,
                 version: $config['textract']['version'] ?? 'latest',
                 s3Bucket: $config['textract']['s3_bucket'] ?? null,
                 s3Prefix: $config['textract']['s3_prefix'] ?? 'pdf-text-extractor',
